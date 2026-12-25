@@ -18,6 +18,7 @@ export async function setUp(url, admin, reader) {
   async function call(at, body, missing = false) {
     const r = await fetch(at, { method: body ? 'PUT' : 'GET', headers: { authorization, 'content-type': 'application/json' }, body: body && JSON.stringify(body), redirect: 'error' });
     if (r.status === 404 && missing) return null;
+    if (r.status === 401) throw new Error('CouchDB 不收這個管理員帳號或密碼（401）。什麼都還沒改，可以再執行一次');
     if (!r.ok) throw new Error(`${new URL(at).pathname}：CouchDB 回應 ${r.status}`);
     return r.json();
   }

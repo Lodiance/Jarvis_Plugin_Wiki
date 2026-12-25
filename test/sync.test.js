@@ -80,3 +80,13 @@ test('property encryption: the same pages, the rest of the vault looked at once 
   assert.match(s.problems[0].path, /^1 個檔案/);
   assert.deepEqual(Object.keys(w.texts()).sort(), ['a.md', 'sub/B.md']);
 });
+
+test('the reader script: an admin CouchDB refuses is said in words, and nothing was written', async () => {
+  const { setUp } = await import('../scripts/couchdb-reader.mjs'), http = await import('node:http'), seen = [];
+  const server = http.createServer((req, res) => { seen.push(`${req.method} ${req.url}`); res.writeHead(401, { 'content-type': 'application/json' }).end('{"error":"unauthorized"}'); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  try {
+    await assert.rejects(setUp(`http://127.0.0.1:${server.address().port}/obsidian`, { user: 'a', password: 'b' }, { user: 'r', password: 'c' }), /帳號或密碼（401）。什麼都還沒改/);
+    assert.deepEqual(seen, ['GET /_session']);
+  } finally { server.close(); }
+});
