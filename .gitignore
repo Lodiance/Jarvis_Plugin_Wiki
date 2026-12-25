@@ -1,0 +1,9 @@
+# written on the nas by the Jarvis install script, never committed
+data/
+.plugin-key
+node_modules/
+# the SDK, and what its preview keeps
+.jarvis-sdk/
+.data/
+# an earlier experiment, replaced by test/
+poc/

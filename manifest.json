@@ -1,0 +1,27 @@
+{
+  "id": "wiki",
+  "version": "0.1.0",
+  "spec": "0.9",
+  "permissions": {
+    "network": { "hosts": [], "from_secrets": ["couchdb_url"] },
+    "secrets": ["couchdb_url", "couchdb_user", "couchdb_password", "vault_passphrase"],
+    "wiki": false
+  },
+  "setup": {
+    "notes": "從 Self-hosted LiveSync 的 CouchDB 讀取 vault 裡的 `Wiki/` 資料夾，只讀不寫。帳號請用專門給 Jarvis 的唯讀帳號，建立方式在 README。",
+    "secrets": {
+      "couchdb_url": { "label": "CouchDB 網址", "type": "url", "example": "https://nas.example.ts.net/obsidian", "hint": "最後一段是資料庫名稱。CouchDB 和 Jarvis 在同一台主機時要填內部網址，看 README" },
+      "couchdb_user": { "label": "唯讀帳號", "type": "text", "hint": "不要用 LiveSync 自己的帳號，它能改筆記" },
+      "couchdb_password": { "label": "唯讀帳號的密碼", "type": "password" },
+      "vault_passphrase": { "label": "E2EE 密碼", "type": "password", "hint": "LiveSync 端對端加密的密碼，用來解開筆記" }
+    }
+  },
+  "cards": [
+    { "id": "window", "title": "Wiki", "ttl": 300, "size": { "default": [4, 5], "min": [3, 3] } }
+  ],
+  "tools": [
+    { "name": "wiki.search", "title": "搜尋 wiki", "risk": "read", "description": "用關鍵字搜尋 wiki 頁面，回傳路徑和摘錄", "input": { "query": "string" }, "examples": [{ "query": "Jarvis" }] },
+    { "name": "wiki.read", "title": "讀 wiki 頁面", "risk": "read", "description": "讀取一個 wiki 頁面的內容，path 必須來自 wiki.search 的結果；帶 query 時只回傳和 query 相關的段落", "input": { "path": "string", "query": "string" }, "examples": [{ "path": "index.md" }] },
+    { "name": "wiki.sync", "title": "同步 wiki", "risk": "internal", "description": "馬上從 CouchDB 重新同步 wiki（平常每 5 分鐘自動一次，使用者說剛改過筆記時才用）。accept 只有使用者明確說要換成頁數變少的新版時才給 true", "input": { "accept": "boolean" } }
+  ]
+}
